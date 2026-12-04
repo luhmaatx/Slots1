@@ -411,7 +411,7 @@ async function refresh() {
 }
 async function login(guest = false) {
   $("enter").disabled = $("guest").disabled = true;
-  $("loginStatus").textContent = "Opening the Palace…";
+  $("loginStatus").textContent = "Opening Killamani Casino…";
   try {
     if (guest && !tg?.initData && !store.get("guestToken")) {
       const d = await api("/api/guest");

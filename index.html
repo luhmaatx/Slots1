@@ -18,28 +18,135 @@
     <link rel="stylesheet" href="/pond.css?v=1" />
     <link rel="stylesheet" href="/boutique.css?v=1" />
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
-    <script src="/app.js?v=princess-redesign-20261119" defer></script>
+    <script src="/app.js?v=killamani-welcome-20261204" defer></script>
+    <style>
+      /* Landing screen only. The casino lobby and games retain their styles. */
+      #welcome {
+        grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+        align-items: stretch;
+        max-width: 1440px;
+        isolation: isolate;
+        background: radial-gradient(ellipse at 80% 22%, #55142e 0, #240d19 36%, #11080e 75%);
+      }
+      #welcome .welcome-art {
+        mask-image: none;
+        background:
+          linear-gradient(90deg, #13081000 60%, #190b15 100%),
+          url("/assets/welcome.webp") center 27% / cover no-repeat #2b0c1b;
+      }
+      #welcome .welcome-panel {
+        max-width: none;
+        align-items: center;
+        padding: clamp(36px, 5.7vw, 84px);
+        text-align: center;
+      }
+      #welcome .welcome-card {
+        position: relative;
+        width: min(100%, 540px);
+        padding: clamp(24px, 4.4vw, 55px) clamp(17px, 3.8vw, 45px);
+        border: 1px solid #b7905c80;
+        border-radius: 24px;
+        background: radial-gradient(ellipse at 50% 0%, #472138 0, transparent 64%), #170c15ed;
+        box-shadow: 0 22px 65px #08040690, inset 0 0 0 5px #0d070c60;
+      }
+      #welcome .welcome-monogram {
+        display: grid;
+        place-items: center;
+        width: 46px;
+        height: 46px;
+        margin: 0 auto 15px;
+        border: 1px solid #bd925c;
+        border-radius: 50%;
+        background: #200e19;
+        color: #f3d49a;
+        font: italic 25px Georgia, serif;
+      }
+      #welcome .welcome-card .eyebrow {
+        font-size: 10px;
+        letter-spacing: .22em;
+        color: #f2cc95;
+      }
+      #welcome .welcome-card h1 {
+        margin: 11px 0 15px;
+        color: #fff0d7;
+        font-size: clamp(37px, 4.25vw, 68px);
+        line-height: .97;
+      }
+      #welcome .welcome-title-accent {
+        display: block;
+        margin-top: .08em;
+        color: #f0c98f;
+        font-style: italic;
+      }
+      #welcome .welcome-deck {
+        margin: 0 auto 14px;
+        color: #e4cbd4;
+        font-size: 14px;
+      }
+      #welcome .welcome-actions { display: grid; gap: 9px; }
+      #welcome .welcome-actions button {
+        width: 100%;
+        min-height: 48px;
+        margin: 0;
+        padding: 12px 16px;
+        font-size: clamp(11px, 2.8vw, 14px);
+      }
+      #welcome .welcome-actions #enter {
+        background: linear-gradient(#fff0c6, #deb377);
+        border-color: #fce3ae;
+        color: #301521;
+        box-shadow: inset 0 0 0 2px #b983523b, 0 5px 24px #e0ab6836;
+      }
+      #welcome .welcome-actions #guest {
+        background: #38192c;
+        border: 1px solid #b991639e;
+        color: #ffedd3;
+      }
+      #welcome .fine {
+        margin: 13px 0 0;
+        color: #d9bebd;
+        font-size: 11px;
+        line-height: 1.5;
+      }
+      #welcome #loginStatus { margin: 10px 0 0; color: #ffccab; }
+      #welcome #loginStatus:empty { display: none; }
+      @media (max-width: 800px) {
+        #welcome .welcome-art {
+          min-height: clamp(180px, 32svh, 330px);
+          background:
+            linear-gradient(180deg, #13081000 45%, #190b15 100%),
+            url("/assets/welcome.webp") center 24% / cover no-repeat #2b0c1b;
+        }
+        #welcome .welcome-panel {
+          margin-top: -42px;
+          padding: 0 clamp(14px, 4vw, 32px) calc(24px + env(safe-area-inset-bottom, 0px));
+        }
+        #welcome .welcome-card h1 { font-size: clamp(39px, 11vw, 62px); }
+      }
+    </style>
   </head>
   <body>
     <main id="app">
-      <section id="welcome">
-        <div
-          class="welcome-art"
-          role="img"
-          aria-label="LUHMAATX Exclusive Access"
-        ></div>
+      <section id="welcome" aria-labelledby="welcome-title">
+        <div class="welcome-art" aria-hidden="true"></div>
         <div class="welcome-panel">
-          <span class="eyebrow">KIMIA PRIVÉ · PRIVATE FORTUNE CLUB</span>
-          <h1>Welcome to<br /><em>The Killa Palace</em></h1>
-          <p>Slots, arcade nights & a little obsession.</p>
-          <button id="enter" class="primary">
-            ENTER THE CASINO <span>↗</span></button
-          ><button id="guest" class="outline">PLAY AS A BROWSER GUEST</button>
-          <p class="fine">
-            Virtual KillaCoins · No purchases · No cash value<br />Guest
-            progress stays with this browser’s access token.
-          </p>
-          <p id="loginStatus" role="status"></p>
+          <div class="welcome-card">
+            <span class="welcome-monogram" aria-hidden="true">K</span>
+            <span class="eyebrow">LUHMAATX PRESENTS</span>
+            <h1 id="welcome-title">Killamani <span class="welcome-title-accent">Casino</span></h1>
+            <p class="welcome-deck">9 slot machines · 3 arcade games</p>
+            <div class="welcome-actions">
+              <button id="enter" class="primary" type="button">
+                ENTER THE CASINO <span aria-hidden="true">↗</span>
+              </button>
+              <button id="guest" class="outline" type="button">PLAY AS A BROWSER GUEST</button>
+            </div>
+            <p class="fine">
+              Virtual KillaCoins · No purchases · No cash value<br />
+              Guest progress stays in this browser.
+            </p>
+            <p id="loginStatus" role="status"></p>
+          </div>
         </div>
       </section>
       <div id="club" hidden>
