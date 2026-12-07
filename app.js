@@ -202,10 +202,32 @@ function artStyle(id) {
     return `background-image:url('/assets/arcade.webp');background-size:300% 100%;background-position:${["duck", "obsession", "claw"].indexOf(id) * 50}% center`;
   return `background-image:url('/assets/${id}.webp')`;
 }
+const cardSpotlights = {
+  spoiled: {
+    style: "spoiled",
+    marquee: "Shopping Spree",
+    hint: "Spin the reels. Pick a gift in the bonus.",
+    symbols: [2, 0, 7],
+  },
+  squirt: {
+    style: "squirt",
+    marquee: "Splash Bonus",
+    hint: "Spin the reels. Tap pool targets in the bonus.",
+    symbols: [0, 2, 4],
+  },
+};
 function card(g) {
   const b = document.createElement("button");
+  const spotlight = cardSpotlights[g.id];
   b.className = "game-card";
-  b.innerHTML = `<span class="card-art" style="${artStyle(g.art)}"></span><span class="copy"><strong>${g.name}</strong><small>${g.tag}</small><span class="card-play">PLAY NOW ↗</span></span>`;
+  if (spotlight) b.classList.add("game-card--spotlight", `game-card--${spotlight.style}`);
+  const art = spotlight
+    ? `<span class="card-cabinet" aria-hidden="true"><span class="card-marquee">${spotlight.marquee}</span><span class="card-mini-reels">${spotlight.symbols.map(i => `<span class="card-mini-tile"><span class="card-mini-symbol" style="background-position:${(i % 4) * 100 / 3}% ${Math.floor(i / 4) * 100}%"></span></span>`).join("")}</span><span class="card-cabinet-foot"></span></span>`
+    : "";
+  const details = spotlight
+    ? `<span class="card-format">Slot machine</span><span class="card-hint">${spotlight.hint}</span>`
+    : `<small>${g.tag}</small>`;
+  b.innerHTML = `<span class="card-art" style="${artStyle(g.art)}">${art}</span><span class="copy"><strong>${g.name}</strong>${details}<span class="card-play">PLAY NOW${spotlight ? "" : " ↗"}</span></span>`;
   b.onclick = () => openGame(g.id);
   return b;
 }

@@ -4201,3 +4201,67 @@ html[data-effects=off] #bonusPanel .bonus-prize,html[data-effects=subtle] #bonus
 #gameRoom[data-game="brat"] .play-controls .control-glyph,
 #gameRoom[data-game="vip"] .play-controls .control-glyph{font-size:27px}
 @media(max-width:450px){#gameRoom[data-game="brat"] .play-controls .spin,#gameRoom[data-game="vip"] .play-controls .spin{height:80px;font-size:22px}#gameRoom[data-game="brat"] .play-controls .outline,#gameRoom[data-game="vip"] .play-controls .outline{min-height:72px;padding:3px}}
+
+/* Brat Tax reels only. The shared atlas and game rules are unchanged. */
+#gameRoom[data-game="brat"] .reel-cell .lux-symbol:is(
+  [data-symbol="bag"], [data-symbol="lipstick"], [data-symbol="diamond"],
+  [data-symbol="crown"], [data-symbol="heels"], [data-symbol="cash"], [data-symbol="wild"]
+) {
+  background-image: url('/assets/brat-tax/reels-no-splash.webp');
+  background-size: 400% 200%;
+  background-position: var(--brat-reel-position) !important;
+}
+#gameRoom[data-game="brat"] .reel-cell [data-symbol="bag"] { --brat-reel-position: 0% 0%; }
+#gameRoom[data-game="brat"] .reel-cell [data-symbol="lipstick"] { --brat-reel-position: 33.333333% 0%; }
+#gameRoom[data-game="brat"] .reel-cell [data-symbol="diamond"] { --brat-reel-position: 66.666667% 0%; }
+#gameRoom[data-game="brat"] .reel-cell [data-symbol="crown"] { --brat-reel-position: 100% 0%; }
+#gameRoom[data-game="brat"] .reel-cell [data-symbol="heels"] { --brat-reel-position: 0% 100%; }
+#gameRoom[data-game="brat"] .reel-cell [data-symbol="cash"] { --brat-reel-position: 33.333333% 100%; }
+#gameRoom[data-game="brat"] .reel-cell [data-symbol="wild"] { --brat-reel-position: 66.666667% 100%; }
+
+/* Preview the actual reel symbols on spotlight cards, not an empty set. */
+.game-card--spoiled {
+  --card-accent:#ffe4bb; --card-edge:#dd9c6b; --card-dark:#2b1025;
+  --card-sprites:url('/assets/spoiled-rotten/reels.webp');
+}
+.game-card--squirt {
+  --card-accent:#c2f8ff; --card-edge:#6cd3ee; --card-dark:#102d45;
+  --card-sprites:url('/assets/squirt-city/reels.webp');
+}
+.game-card--spotlight .card-art {
+  display:grid; place-items:center; position:relative; isolation:isolate;
+}
+.game-card--spotlight .card-art::before {
+  content:""; position:absolute; inset:0; z-index:-1;
+  background:linear-gradient(180deg,#1c0b2530 12%,#150b29a6 100%);
+}
+.card-cabinet {
+  display:block; width:min(87%,250px); margin-top:10%;
+  padding:6px 6px 0; border:2px solid var(--card-edge); border-radius:13px 13px 9px 9px;
+  background:linear-gradient(155deg,var(--card-dark),#110c1b 80%);
+  box-shadow:0 10px 26px #05020bb8,inset 0 0 0 1px #fff3,0 0 13px color-mix(in srgb,var(--card-edge) 48%,transparent);
+}
+.card-marquee {
+  display:block; padding:4px 2px 7px; color:var(--card-accent);
+  font:700 clamp(13px,2.3vw,22px)/1.04 Georgia,serif; text-align:center;
+}
+.card-mini-reels { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:3px; }
+.card-mini-tile {
+  display:grid; place-items:center; aspect-ratio:1; overflow:hidden;
+  background:linear-gradient(#180b1b,#080817); border:1px solid #f2d1e557; border-radius:4px;
+}
+.card-mini-symbol {
+  display:block; width:100%; aspect-ratio:1; background-image:var(--card-sprites);
+  background-size:400% 200%; background-repeat:no-repeat;
+}
+.card-cabinet-foot { display:block; width:32%; height:2px; margin:7px auto; border-radius:10px; background:var(--card-edge); box-shadow:0 0 7px var(--card-edge); }
+.game-card--spotlight .copy { display:flex; flex:1; flex-direction:column; width:100%; }
+.card-format { display:block; margin-top:7px; color:var(--card-accent); font:700 10px/1.25 system-ui,sans-serif; letter-spacing:.12em; text-transform:uppercase; }
+.card-hint { display:block; margin:7px 0 14px; color:#ead8cf; font:400 14px/1.35 system-ui,sans-serif; }
+.game-card--spotlight .card-play { margin-top:auto; }
+.game-card--spotlight:focus-visible { outline:2px solid var(--card-accent); outline-offset:3px; }
+@media (max-width:480px) {
+  .game-card--spotlight .card-art { height:clamp(124px,44vw,177px); }
+  .card-cabinet { margin-top:14%; }
+  .card-hint { font-size:13px; }
+}
