@@ -208,7 +208,7 @@ const cardSpotlights = {
   spoiled: { marquee: "Shopping Spree", hint: "Spin the reels. Pick a gift in the bonus.", symbols: [2, 0, 7] },
   squirt: { marquee: "Rooftop Splash", hint: "Match five skylines across a row to open the pool bonus.", images: ["squirt-gun", "skyline", "champagne"] },
   brat: { marquee: "Invoice Bonus", hint: "Spin the reels. Open sealed invoices in the bonus.", symbols: [0, 3, 5] },
-  first: { marquee: "Baggage Claim", hint: "Spin the reels. Pick a suitcase in the bonus.", symbols: [0, 3, 2] },
+  first: { marquee: "Baggage Claim", hint: "Spin the reels. Claim a suitcase from the carousel.", symbols: [0, 3, 2] },
   cash: { marquee: "Cash Catch", hint: "Spin the reels. Catch drifting cash bundles in the bonus.", symbols: [18, 24, 25], columns: 6, rows: 6 },
   red: { marquee: "Rose Garden", hint: "Spin the reels. Open rose envelopes in the bonus.", symbols: [3, 2, 31], columns: 6, rows: 6 },
   vip: { marquee: "Velvet Rope", hint: "Spin the reels. Pick a private suite door in the bonus.", symbols: [16, 23, 27], columns: 6, rows: 6 },
@@ -1382,27 +1382,38 @@ async function loadBonus() {
     }
   }
 }
-function renderFirstClassCase(button, index, destination, award) {
+const firstClassAirports = ["CDG", "DXB", "NCE", "MLE", "MXP", "SBH"];
+function renderFirstClassCase(button, index, destination, award, reveal) {
+  const position = (index % 3) * 50 + "% " + Math.floor(index / 3) * 100 + "%";
   const art = document.createElement("span");
   art.className = "first-class-case-art";
   art.setAttribute("aria-hidden", "true");
-  art.style.backgroundPosition = (index % 3) * 50 + "% " + Math.floor(index / 3) * 100 + "%";
+  art.style.setProperty("--case-position", position);
+  for (const part of ["inside", "base", "lid"]) {
+    const layer = document.createElement("span");
+    layer.className = "first-class-case-" + part;
+    art.append(layer);
+  }
+  const code = document.createElement("span");
+  code.className = "first-class-case-code";
+  code.textContent = firstClassAirports[index] || "FC";
+  art.append(code);
 
   const tag = document.createElement("span");
   tag.className = "first-class-case-tag";
   tag.textContent = destination;
   button.classList.add("first-class-case");
+  button.classList.toggle("first-class-reveal", reveal);
   button.append(art, tag);
-
-  if (award !== undefined) {
-    const ticket = document.createElement("strong");
-    ticket.className = "first-class-award";
-    ticket.textContent = "+" + fmt(award);
-    button.append(ticket);
-    button.setAttribute("aria-label", destination + ", " + fmt(award) + " KillaCoins");
-  } else {
+  if (award === undefined) {
     button.setAttribute("aria-label", "Choose " + destination);
+    return;
   }
+  const ticket = document.createElement("strong");
+  ticket.className = "first-class-award";
+  ticket.textContent = "+" + fmt(award);
+  art.append(ticket);
+  button.setAttribute("aria-label", destination + ", " + fmt(award) + " KillaCoins");
 }
 
 function renderVaultDrawer(button, index, award, reveal) {
@@ -1488,13 +1499,13 @@ function renderBonus(showCompleted = false, revealedChoice) {
     selections = legacy ? bonus.opened : bonus.selections;
   const count = legacy ? 12 : bonus.labels.length,
     allowed = bonus.picks || 1;
-  if (g.id === "vault" || g.id === "double") {
-    const noun = g.id === "vault" ? "PICK" : "ROUTE";
+  if (g.id === "vault" || g.id === "double" || g.id === "first") {
+    const noun = g.id === "double" ? "ROUTE" : "PICK";
     const remaining = Math.max(0, allowed - selections.length);
     const tally = document.createElement("span");
     tally.className = "vault-bonus-tally";
     tally.textContent = remaining + " " + noun + (remaining === 1 ? " LEFT" : "S LEFT") + " · " + fmt(bonus.total) + " KILLACOINS";
-    $("bonusText").replaceChildren(showCompleted ? "Bonus complete." : scene.instruction, tally);
+    $("bonusText").replaceChildren(showCompleted && g.id === "first" ? "All bags claimed." : showCompleted ? "Bonus complete." : scene.instruction, tally);
   } else {
     const instruction = showCompleted
       ? (legacy ? "Shopping Spree complete." : "Baggage claim complete.")
@@ -1526,7 +1537,7 @@ function renderBonus(showCompleted = false, revealedChoice) {
       continue;
     }
     if (g.id === "first") {
-      renderFirstClassCase(b, i, scene.labels[i] || bonus.labels[i], chosen?.award);
+      renderFirstClassCase(b, i, scene.labels[i] || bonus.labels[i], chosen?.award, revealedChoice === i);
       $("bonusChoices").append(b);
       continue;
     }
@@ -1596,7 +1607,7 @@ async function pickBonus(choice) {
       legacy ? { kind: "vault", choice } : { id: bonus.id, choice },
     );
     apply(d);
-    await motionPause(260);
+    await motionPause(firstClass ? 360 : 260);
     bonus = legacy ? d.session : { ...bonus, ...d };
     renderBonus(keepResult && (bonus.completed || bonus.done), choice);
     $("bonusStatus").textContent =
@@ -1811,6 +1822,11 @@ function rules() {
 $("enter").onclick = () => login();
 $("guest").onclick = () => login(true);
 $("bonusBack").onclick = () => leaveRoom("slots");
+$("firstBeltMotion").onclick = () => {
+  const paused = $("bonusChoices").classList.toggle("first-belt-paused");
+  $("firstBeltMotion").setAttribute("aria-pressed", String(paused));
+  $("firstBeltMotion").textContent = paused ? "Resume belt" : "Pause belt";
+};
 $("bonusContinue").onclick = () => {
   finishBonusView();
   $("gameRoom").scrollTop = 0;
@@ -1988,7 +2004,7 @@ function themedBurst(host=$("gameStage")) {
 const bonusScenes = {
  spoiled:{name:"Shopping Spree",instruction:"Choose a boutique gift.",labels:["Pearl chest","Velvet pouch","Satin box","Gold parcel"]},
  brat:{name:"Collect What You’re Owed",instruction:"Open sealed invoices to collect your tax.",labels:["BRAT TAX","LUXURY LEVY","LATE FEE","ATTITUDE TAX","SERVICE FEE","SPOILED SURCHARGE","VIP INVOICE","GLAM TAX","FINAL NOTICE"]},
- first:{name:"Destination: First Class",instruction:"Choose a suitcase.",labels:["Paris","Dubai","Monaco","Maldives","Milan","St. Barts"]},
+ first:{name:"First Class Baggage Claim",instruction:"Tap a destination tag to open its suitcase.",labels:["Paris","Dubai","Monaco","Maldives","Milan","St. Barts"]},
  cash:{name:"Cash Catch",instruction:"Catch the drifting bundles. Take your time; unused picks never expire."},
  red:{name:"Rose Garden Riches",instruction:"Open each rose envelope to reveal its award.",labels:["RED ROSES","BLACK ROSES","GOLD ROSES"]},
  vip:{name:"Behind the Velvet Rope",instruction:"Choose a suite door.",labels:["Gold Suite","Ruby Suite","Sky Lounge","Rooftop","Penthouse"]},
