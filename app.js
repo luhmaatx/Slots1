@@ -210,7 +210,7 @@ const cardSpotlights = {
   brat: { marquee: "Invoice Bonus", hint: "Spin the reels. Open sealed invoices in the bonus.", symbols: [0, 3, 5] },
   first: { marquee: "Baggage Claim", hint: "Spin the reels. Claim a suitcase from the carousel.", symbols: [0, 3, 2] },
   cash: { marquee: "Cash Catch", hint: "Spin the reels. Catch drifting cash bundles in the bonus.", symbols: [18, 24, 25], columns: 6, rows: 6 },
-  red: { marquee: "Rose Garden", hint: "Spin the reels. Open rose envelopes in the bonus.", symbols: [3, 2, 31], columns: 6, rows: 6 },
+  red: { marquee: "Bank It or Risk It", hint: "Read the bonus texts. Bank the coins or risk one more message.", symbols: [3, 2, 31], columns: 6, rows: 6 },
   vip: { marquee: "Velvet Rope", hint: "Spin the reels. Pick a private suite door in the bonus.", symbols: [16, 23, 27], columns: 6, rows: 6 },
   double: { marquee: "Red × Blonde", hint: "Spin the reels. Reveal both routes in the bonus.", symbols: [0, 1, 2] },
   vault: { marquee: "Crack the Vault", hint: "Spin the reels. Pick a safe-deposit drawer in the bonus.", symbols: [0, 1, 2] },
@@ -946,7 +946,7 @@ function setBonusVisible(visible) {
   if (visible) {
     stopAuto();
     const game = selected.id;
-    if (game === "spoiled" || game === "first" || game === "squirt" || game === "vault" || game === "double") {
+    if (game === "spoiled" || game === "first" || game === "squirt" || game === "vault" || game === "double" || (game === "red" && bonus?.mode==="red-thread")) {
       if (entering) {
         requestAnimationFrame(() => {
           if (!panel.hidden && room.dataset.game === game) {
@@ -967,7 +967,8 @@ function finishBonusView() {
   const complete = bonus && (bonus.done || bonus.completed);
   setBonusVisible(false);
   if (complete) {
-    const message = "BONUS COMPLETE · +" + fmt(bonus.total) + " KILLACOINS";
+    const message = bonus.mode==="red-thread"&&bonus.phase==="flag"
+      ? "RED FLAG · ONLY THE BONUS POT WAS LOST" : "BONUS COMPLETE · +" + fmt(bonus.total) + " KILLACOINS";
     $("gameStatus").textContent = message;
     $("gameStatus").classList.add("bonus-finished");
     const timer=setTimeout(()=>{$("gameStatus").classList.remove("bonus-finished");transientTimers.delete(timer);},2400);transientTimers.add(timer);
@@ -1280,7 +1281,7 @@ async function openGame(id,{legacy=false}={}) {
   setBonusVisible(false);
   $("gameStatus").textContent = id === "vault"
     ? "LAND 3+ VAULT DOORS FOR CRACK THE COLLECTION"
-    : id === "double" ? "LAND 3+ HEARTS FOR RED × BLONDE" : "CHOOSE YOUR BET AND PLAY";
+    : id === "double" ? "LAND 3+ HEARTS FOR RED × BLONDE" : id === "red" ? "LAND 3+ FLAGS FOR BANK IT OR RISK IT" : "CHOOSE YOUR BET AND PLAY";
   $("gameRoom").hidden = false;
   document.body.style.overflow = "hidden";
   $("gameRoom").scrollTop = 0;
@@ -1478,6 +1479,81 @@ function renderShoppingGift(button, index, gift, award, reveal) {
   );
 }
 
+function renderRedThread(s,animate=false) {
+  const host=$("bonusChoices");
+  $("bonusName").textContent="Bank It or Risk It";
+  $("bonusText").textContent="Red Flags & Riches · Bonus round";
+  $("bonusContinue").hidden=!s.completed;
+  const screen=ui("section",undefined,"red-message-screen");
+  screen.setAttribute("aria-label","Bonus text conversation");
+  const head=ui("header",undefined,"red-thread-head");
+  const profile=ui("div",undefined,"red-thread-profile");
+  const avatar=ui("span","♥","red-thread-avatar");avatar.setAttribute("aria-hidden","true");
+  const profileText=ui("span");
+  profileText.append(ui("strong","The Plot Twist"),ui("small","BONUS TEXT THREAD"));
+  profile.append(avatar,profileText);
+  const meter=ui("div",undefined,"red-thread-meter");
+  meter.append(ui("small",s.phase==="banked"?"BANKED":"BONUS POT"),ui("strong",fmt(s.phase==="banked"?s.total:s.pot)),ui("span","KILLACOINS"));
+  head.append(profile,meter);
+  const conversation=ui("ol",undefined,"red-thread-messages");
+  const intro=ui("li","You have an unread message.","red-thread-system");
+  conversation.append(intro);
+  s.messages.forEach((m,index)=>{
+    if(index)conversation.append(ui("li","Okay, one more text.","red-thread-reply"));
+    const item=ui("li",undefined,"red-thread-bubble");
+    if(m.kind==="flag")item.classList.add("red-thread-flag");
+    if(animate&&index===s.messages.length-1)item.classList.add("red-thread-reveal");
+    item.append(ui("b",m.kind==="flag"?"RED FLAG":"+"+fmt(m.amount)+" KILLACOINS"),ui("span",m.text));
+    conversation.append(item);
+  });
+  if(!s.messages.length){
+    const unread=ui("li","•••","red-thread-unread");
+    unread.setAttribute("aria-hidden","true");conversation.append(unread);
+  }
+  const footer=ui("footer",undefined,"red-thread-footer");
+  const count=ui("small",s.messages.length+" OF "+s.maxTexts+" TEXTS OPENED","red-thread-count");
+  footer.append(count);
+  const actions=ui("div",undefined,"red-thread-actions");
+  for (const [action,name] of s.phase==="unread"?[["flip","Open text"]]:s.phase==="choice"?[["bank","Bank It"],["risk","Risk It"]]:[]){
+    const button=actionButton(name,()=>void redThreadAction(action));
+    button.dataset.redAction=action;
+    actions.append(button);
+  }
+  if(actions.childElementCount)footer.append(actions);
+  if(s.phase==="unread")footer.append(ui("p","Your first text always adds coins to the bonus pot."));
+  if(s.phase==="choice")footer.append(ui("p","Risk It has a 1-in-3 chance to wipe this bonus pot. Your wallet is safe. If the third text adds coins, the pot is banked automatically."));
+  if(s.phase==="banked")footer.append(ui("p","Banked "+fmt(s.total)+" KillaCoins into your wallet.","red-thread-outcome"));
+  if(s.phase==="flag")footer.append(ui("p","This bonus pot is gone. Your wallet didn’t lose any coins.","red-thread-outcome"));
+  screen.append(head,conversation,footer);
+  host.append(screen);
+}
+async function redThreadAction(action){
+  if(busy||selected?.id!=="red"||bonus?.mode!=="red-thread"||bonus.completed)return;
+  const id=bonus.id;
+  const restoreFocus=$("bonusChoices").contains(document.activeElement);
+  let outcome;
+  setBusy(true);
+  $("bonusChoices").querySelectorAll("button").forEach(b=>b.disabled=true);
+  $("bonusStatus").textContent=action==="bank"?"Banking your bonus…":"Opening the text…";
+  try{
+    const result=await api("/api/red-thread/action",{id,action,opened:bonus.messages.length});
+    apply(result);bonus=result.session;
+    renderBonus(bonus.completed,action!=="bank");
+    outcome=bonus.phase==="flag"?"Red flag. Bonus pot lost; wallet unchanged.":bonus.completed?"Banked "+fmt(bonus.total)+" KillaCoins.":"Bonus pot: "+fmt(bonus.pot)+" KillaCoins.";
+    if(bonus.phase==="banked")sound();
+  }catch(error){
+    await loadBonus();
+    outcome=error.message;
+  }finally{
+    setBusy(false);
+    $("bonusChoices").querySelectorAll("button[data-red-action]").forEach(b=>b.disabled=false);
+    $( $("bonusPanel").hidden ? "gameStatus" : "bonusStatus").textContent=outcome||"";
+    if(restoreFocus&&!$("bonusPanel").hidden){
+      const target=bonus?.completed ? $("bonusContinue") : $("bonusChoices").querySelector("button");
+      target?.focus({preventScroll:true});
+    }
+  }
+}
 function renderBonus(showCompleted = false, revealedChoice) {
   if (!bonus || ((bonus.done || bonus.completed) && !showCompleted)) {
     finishBonusView();
@@ -1487,10 +1563,15 @@ function renderBonus(showCompleted = false, revealedChoice) {
   setBonusVisible(true);
   const scene = bonusScenes[g.id];
   $("bonusPanel").dataset.adventure=g.id;
+  $("bonusPanel").classList.toggle("red-thread-active",g.id==="red"&&bonus.mode==="red-thread");
   $("bonusName").textContent = scene?.name || g.bonus;
   $("bonusChoices").replaceChildren();
   $("bonusStatus").textContent = "";
   $("bonusContinue").hidden = !showCompleted;
+  if (g.id === "red"&&bonus.mode==="red-thread") {
+    renderRedThread(bonus,!!revealedChoice);
+    return;
+  }
   if (g.id === "squirt") {
     renderTap();
     return;
@@ -1778,6 +1859,9 @@ function rules() {
   else if (g.id === "double")
     text =
       "Match three, four or five symbols from the left on any of five paylines to win 1×, 3× or 8× the total bet per line. Diamonds pay double. The gold W substitutes for other symbols. An all-wild line pays zero. Land three or more hearts anywhere to enter Red × Blonde. Reveal both routes. Each route can award 0×, 1×, 2×, 3× or 5× the triggering bet in KillaCoins.";
+  else if (g.id === "red")
+    text =
+      "Five paylines, left to right. Three, four or five matches pay 1×, 3× or 8× the total bet per line. Diamonds pay double and wilds substitute. Land three or more red flags anywhere to open Bank It or Risk It. The first text adds 1× or 2× your triggering bet to the bonus pot. Each Risk It text has a 1-in-3 chance to wipe the bonus pot; otherwise it adds 1×, 2× or 3× the triggering bet. Bank It keeps the pot anytime after the first text. If the third text adds coins, the pot is banked automatically. Risk It cannot debit your wallet.";
   else if (g.id === "vault")
     text =
       "243 ways to win. Match a symbol on consecutive reels from the left. Three, four or five matching reels pay 1×, 3× or 8× the total bet per way, divided by five and rounded down. Three or more vault doors anywhere unlock Crack the Collection. Open one drawer per vault door, up to five. Each drawer can award 0×, 1×, 2×, 3× or 5× the triggering bet.";

@@ -5,6 +5,7 @@ const express = require("express"),
   crypto = require("crypto"),
   path = require("path");
 const { Pool } = require("pg");
+const redThread = require("./red-thread");
 const app = express(),
   PORT = process.env.PORT || 3000;
 const BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN,
@@ -170,6 +171,9 @@ async function initializeDatabase() {
     );
     await c.query(
       "ALTER TABLE themed_bonus_sessions ADD COLUMN IF NOT EXISTS picks INTEGER",
+    );
+    await c.query(
+      "ALTER TABLE themed_bonus_sessions ADD COLUMN IF NOT EXISTS red_thread JSONB",
     );
     await c.query(
       "UPDATE themed_bonus_sessions SET picks=CASE WHEN game IN ('brat','cash') THEN 3 ELSE 1 END WHERE picks IS NULL",
@@ -1718,6 +1722,12 @@ app.post("/api/themed/spin", auth, async (req, res) => {
           },
         };
       }
+      if (game === "red") {
+        const open = await c.query(
+          "SELECT id FROM themed_bonus_sessions WHERE player_id=$1 AND game='red' AND red_thread IS NOT NULL AND NOT completed LIMIT 1",
+          [String(p.telegram_id)]);
+        if (open.rowCount) return {status:409,data:{error:"Finish your open Bank It or Risk It bonus first."}};
+      }
       if (Number(p.balance) < bet)
         return { status: 400, data: { error: "Not enough KillaCoins" } };
       const reels = themedReels(cfg),
@@ -1733,7 +1743,7 @@ app.post("/api/themed/spin", auth, async (req, res) => {
         if (!active.rowCount) {
           bonusId = crypto.randomUUID();
           await c.query(
-            "INSERT INTO themed_bonus_sessions(id,player_id,game,bet,choices,picks) VALUES($1,$2,$3,$4,$5::jsonb,$6)",
+            "INSERT INTO themed_bonus_sessions(id,player_id,game,bet,choices,picks,red_thread) VALUES($1,$2,$3,$4,$5::jsonb,$6,$7::jsonb)",
             [
               bonusId,
               String(p.telegram_id),
@@ -1744,6 +1754,7 @@ app.post("/api/themed/spin", auth, async (req, res) => {
                 game === "double" ? 2 : game === "red" ? 3 : 5,
                 Math.max(3, Math.min(5, triggers)),
               ),
+              game === "red" ? JSON.stringify(redThread.newThread()) : null,
             ],
           );
         } else bonusId = active.rows[0].id;
@@ -1795,11 +1806,12 @@ app.post("/api/themed/bonus/state", auth, async (req, res) => {
     if (!THEMED_CONFIG[game])
       return res.status(400).json({ error: "Invalid game" });
     const r = await pool.query(
-      "SELECT id,game,bet,choices,selections,total,completed,picks FROM themed_bonus_sessions WHERE player_id=$1 AND game=$2 AND NOT completed ORDER BY created_at DESC LIMIT 1",
+      "SELECT id,game,bet,choices,selections,total,completed,picks,red_thread FROM themed_bonus_sessions WHERE player_id=$1 AND game=$2 AND NOT completed ORDER BY created_at DESC LIMIT 1",
       [String(req.telegramUser.id), game],
     );
     if (!r.rowCount) return res.json({ success: true, session: null });
     const s = r.rows[0];
+    if (s.red_thread) return res.json({success:true,session:redThread.sessionView(s)});
     res.json({
       success: true,
       session: {
@@ -1831,6 +1843,7 @@ app.post("/api/themed/bonus/pick", auth, async (req, res) => {
       if (!r.rowCount)
         return { status: 404, data: { error: "Bonus not found" } };
       const s = r.rows[0];
+      if(s.red_thread) return {status:409,data:{error:"Refresh the casino to open this text bonus."}};
       if (s.completed)
         return { status: 409, data: { error: "Bonus already finished" } };
       const options = s.choices,
@@ -1874,6 +1887,8 @@ app.post("/api/themed/bonus/pick", auth, async (req, res) => {
     res.status(500).json({ error: "Bonus pick failed; wallet unchanged" });
   }
 });
+
+redThread.install({app,auth,withLockedPlayer,isUuid:arcadeUuid});
 
 app.post("/api/loyalty/claim", auth, async (req, res) => {
   if (req.telegramUser.guest)
