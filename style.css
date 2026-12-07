@@ -4252,7 +4252,7 @@ html[data-effects=off] #bonusPanel .bonus-prize,html[data-effects=subtle] #bonus
 }
 .card-mini-symbol {
   display:block; width:100%; aspect-ratio:1; background-image:var(--card-sprites);
-  background-size:400% 200%; background-repeat:no-repeat;
+  background-size:var(--card-sprite-size,400% 200%); background-repeat:no-repeat;
 }
 .card-cabinet-foot { display:block; width:32%; height:2px; margin:7px auto; border-radius:10px; background:var(--card-edge); box-shadow:0 0 7px var(--card-edge); }
 .game-card--spotlight .copy { display:flex; flex:1; flex-direction:column; width:100%; }
@@ -4264,4 +4264,64 @@ html[data-effects=off] #bonusPanel .bonus-prize,html[data-effects=subtle] #bonus
   .game-card--spotlight .card-art { height:clamp(124px,44vw,177px); }
   .card-cabinet { margin-top:14%; }
   .card-hint { font-size:13px; }
+}
+.game-card--brat {
+  --card-accent:#ffd6f0; --card-edge:#f19bc7; --card-dark:#421539;
+  --card-sprites:url('/assets/brat-tax/reels-no-splash.webp');
+}
+.game-card--first {
+  --card-accent:#e9f7ff; --card-edge:#a0cde6; --card-dark:#243745;
+  --card-sprites:url('/assets/first-class/reels.webp');
+}
+.game-card--cash,.game-card--red,.game-card--vip {
+  --card-sprites:url('/assets/neon-symbols-v4.png');
+}
+.game-card--cash { --card-accent:#dcffe4; --card-edge:#82dca8; --card-dark:#12372e; }
+.game-card--red { --card-accent:#ffdada; --card-edge:#ec818d; --card-dark:#501422; }
+.game-card--vip { --card-accent:#f4e5ff; --card-edge:#bfa4e2; --card-dark:#36214c; }
+.game-card--double {
+  --card-accent:#ffebcb; --card-edge:#efa7ae; --card-dark:#4c1b2e;
+  --card-sprites:url('/assets/double-trouble/reels.webp');
+}
+.game-card--vault {
+  --card-accent:#ffefb4; --card-edge:#d9b974; --card-dark:#242a39;
+  --card-sprites:url('/assets/millionaires-vault/reels.webp');
+}
+.game-card--duck {
+  --card-accent:#fff1b0; --card-edge:#eec967; --card-dark:#164c58;
+  --card-sprites:url('/assets/lucky-ducky/ducks.webp');
+}
+.game-card--duck .card-mini-tile { background:linear-gradient(#23636d,#102d42); }
+.game-card--obsession { --card-accent:#ffdaeb; --card-edge:#f3afcc; --card-dark:#5a1742; }
+.game-card--claw { --card-accent:#ffe9ca; --card-edge:#f0b7d8; --card-dark:#4a204e; }
+.card-mini-wheel {
+  display:grid; place-items:center; position:relative; width:clamp(54px,14vw,113px);
+  max-width:90%; aspect-ratio:1; margin:auto; border-radius:50%; border:3px double #ffe5a8;
+  background:conic-gradient(from -25deg,#ff83b4 0 51deg,#5d226f 51deg 103deg,#d94e8b 103deg 154deg,#f4b56a 154deg 206deg,#803b8c 206deg 257deg,#f0749a 257deg 309deg,#a24376 309deg);
+  box-shadow:inset 0 0 16px #350c37aa,0 0 12px #ef55946e;
+}
+.card-mini-wheel::before {
+  content:""; position:absolute; top:-5px; left:50%; transform:translateX(-50%);
+  border-inline:6px solid transparent; border-top:10px solid #fff1b5;
+}
+.card-mini-wheel span {
+  display:grid; place-items:center; width:37%; aspect-ratio:1; color:#fff1ce; background:#4c153d;
+  border:1px solid #ffd79e; border-radius:50%; font-size:clamp(9px,2vw,17px);
+}
+.card-mini-claw {
+  display:grid; justify-items:center; padding:0 3px 2px; min-height:44px; position:relative;
+  border:1px solid #f7c3e689; border-radius:6px; background:linear-gradient(#1e102d,#472044);
+}
+.card-mini-claw i {
+  position:absolute; left:50%; top:0; height:30%; width:2px; background:#ffe8c5;
+}
+.card-mini-claw i::after {
+  content:""; position:absolute; left:50%; bottom:-7px; transform:translateX(-50%);
+  width:12px; height:9px; border:2px solid #ffd59d; border-bottom:0; border-radius:8px 8px 2px 2px;
+}
+.card-mini-claw span { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:2px; align-self:end; margin-top:18px; }
+.card-mini-claw img { width:100%; aspect-ratio:1; object-fit:contain; }
+@media (max-width:480px) {
+  .arcade-cards .game-card--spotlight .card-art { height:100%; min-height:140px; }
+  .arcade-cards .game-card--spotlight .card-cabinet { margin-top:0; }
 }

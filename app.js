@@ -192,6 +192,8 @@ function artStyle(id) {
   if (id === "spoiled") return "background-image:url('/assets/spoiled-rotten/boutique.webp');background-position:center 32%";
   if (id === "first") return "background-image:url('/assets/first-class/cabin.webp');background-position:center 26%";
   if (id === "squirt") return "background-image:url('/assets/squirt-city/rooftop.webp');background-position:center 36%";
+  if (id === "obsession") return "background-image:url('/assets/obsession/showroom.webp');background-position:center 32%";
+  if (id === "claw") return "background-image:url('/assets/claw/room.webp');background-position:center 40%";
   if (id === "vault") return "background-image:url('/assets/millionaires-vault/chamber.webp');background-position:center top";
   if (id === "double") return "background-image:url('/assets/double-trouble/lounge.webp');background-position:center 29%";
   if (collage[id]) {
@@ -203,29 +205,39 @@ function artStyle(id) {
   return `background-image:url('/assets/${id}.webp')`;
 }
 const cardSpotlights = {
-  spoiled: {
-    style: "spoiled",
-    marquee: "Shopping Spree",
-    hint: "Spin the reels. Pick a gift in the bonus.",
-    symbols: [2, 0, 7],
-  },
-  squirt: {
-    style: "squirt",
-    marquee: "Splash Bonus",
-    hint: "Spin the reels. Tap pool targets in the bonus.",
-    symbols: [0, 2, 4],
-  },
+  spoiled: { marquee: "Shopping Spree", hint: "Spin the reels. Pick a gift in the bonus.", symbols: [2, 0, 7] },
+  squirt: { marquee: "Splash Bonus", hint: "Spin the reels. Tap pool targets in the bonus.", symbols: [0, 2, 4] },
+  brat: { marquee: "Invoice Bonus", hint: "Spin the reels. Open sealed invoices in the bonus.", symbols: [0, 3, 5] },
+  first: { marquee: "Baggage Claim", hint: "Spin the reels. Pick a suitcase in the bonus.", symbols: [0, 3, 2] },
+  cash: { marquee: "Cash Catch", hint: "Spin the reels. Catch drifting cash bundles in the bonus.", symbols: [18, 24, 25], columns: 6, rows: 6 },
+  red: { marquee: "Rose Garden", hint: "Spin the reels. Open rose envelopes in the bonus.", symbols: [3, 2, 31], columns: 6, rows: 6 },
+  vip: { marquee: "Velvet Rope", hint: "Spin the reels. Pick a private suite door in the bonus.", symbols: [16, 23, 27], columns: 6, rows: 6 },
+  double: { marquee: "Red × Blonde", hint: "Spin the reels. Reveal both routes in the bonus.", symbols: [0, 1, 2] },
+  vault: { marquee: "Crack the Vault", hint: "Spin the reels. Pick a safe-deposit drawer in the bonus.", symbols: [0, 1, 2] },
+  duck: { marquee: "Pick Three", hint: "Pick three ducks to reveal what is hiding underneath.", symbols: [0, 1, 2], columns: 2, rows: 2 },
+  obsession: { marquee: "Prize Wheel", hint: "Earn a ticket from slot play, then spin the wheel for KillaCoins." },
+  claw: { marquee: "Aim & Drop", hint: "Move the joystick and lower the claw to grab a prize." },
 };
+function cardMachineArt(spotlight, id) {
+  const columns = spotlight.columns || 4, rows = spotlight.rows || 2;
+  let preview;
+  if (spotlight.symbols) {
+    preview = `<span class="card-mini-reels" style="--card-sprite-size:${columns * 100}% ${rows * 100}%">${spotlight.symbols.map(i => `<span class="card-mini-tile"><span class="card-mini-symbol" style="background-position:${(i % columns) * 100 / (columns - 1)}% ${Math.floor(i / columns) * 100 / (rows - 1)}%"></span></span>`).join("")}</span>`;
+  } else if (id === "obsession") {
+    preview = '<span class="card-mini-wheel"><span>♥</span></span>';
+  } else if (id === "claw") {
+    preview = `<span class="card-mini-claw"><i></i><span>${["heart", "bag", "crown"].map(prize => `<img alt="" src="/assets/claw/${prize}.webp" loading="lazy" decoding="async">`).join("")}</span></span>`;
+  }
+  return `<span class="card-cabinet" aria-hidden="true"><span class="card-marquee">${spotlight.marquee}</span>${preview || ""}<span class="card-cabinet-foot"></span></span>`;
+}
 function card(g) {
   const b = document.createElement("button");
   const spotlight = cardSpotlights[g.id];
   b.className = "game-card";
-  if (spotlight) b.classList.add("game-card--spotlight", `game-card--${spotlight.style}`);
-  const art = spotlight
-    ? `<span class="card-cabinet" aria-hidden="true"><span class="card-marquee">${spotlight.marquee}</span><span class="card-mini-reels">${spotlight.symbols.map(i => `<span class="card-mini-tile"><span class="card-mini-symbol" style="background-position:${(i % 4) * 100 / 3}% ${Math.floor(i / 4) * 100}%"></span></span>`).join("")}</span><span class="card-cabinet-foot"></span></span>`
-    : "";
+  if (spotlight) b.classList.add("game-card--spotlight", `game-card--${g.id}`);
+  const art = spotlight ? cardMachineArt(spotlight, g.id) : "";
   const details = spotlight
-    ? `<span class="card-format">Slot machine</span><span class="card-hint">${spotlight.hint}</span>`
+    ? `<span class="card-format">${g.arcade ? "Arcade game" : "Slot machine"}</span><span class="card-hint">${spotlight.hint}</span>`
     : `<small>${g.tag}</small>`;
   b.innerHTML = `<span class="card-art" style="${artStyle(g.art)}">${art}</span><span class="copy"><strong>${g.name}</strong>${details}<span class="card-play">PLAY NOW${spotlight ? "" : " ↗"}</span></span>`;
   b.onclick = () => openGame(g.id);
