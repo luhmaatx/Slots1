@@ -35,6 +35,7 @@ const READ_PATHS = new Set([
   "/api/me",
   "/api/arcade/state",
   "/api/bonus/session",
+  "/api/rooftop/state",
   "/api/themed/bonus/state",
   "/api/gift/lookup",
   "/api/gift/history",
@@ -128,6 +129,7 @@ async function initializeDatabase() {
       "ALTER TABLE players ADD COLUMN IF NOT EXISTS last_scratch_at TIMESTAMPTZ",
       "ALTER TABLE players ADD COLUMN IF NOT EXISTS last_velvet_at TIMESTAMPTZ",
       "ALTER TABLE players ADD COLUMN IF NOT EXISTS slide_bonus JSONB",
+      "ALTER TABLE players ADD COLUMN IF NOT EXISTS rooftop_bonus JSONB",
       "ALTER TABLE players ADD COLUMN IF NOT EXISTS vault_bonus JSONB",
       "ALTER TABLE players ADD COLUMN IF NOT EXISTS last_vault_at TIMESTAMPTZ",
       "ALTER TABLE players ADD COLUMN IF NOT EXISTS last_daily_at TIMESTAMPTZ",
@@ -1036,6 +1038,7 @@ function scPayout(reels, bet) {
   }
   return { total, wins };
 }
+require("./rooftop")({app,auth,withLockedPlayer,arcadeQualify});
 app.post("/api/squirt/spin", auth, async (req, res) => {
   const requestedBet = Number(req.body?.bet);
   if (!Number.isSafeInteger(requestedBet) || !SC_BETS.includes(requestedBet))

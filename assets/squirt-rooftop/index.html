@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#071126"><meta name="description" content="Squirt City, Bitch! An after-dark slot machine by Killamani Casino. Virtual KillaCoins only."><title>Squirt City, Bitch! | Killamani Casino</title><link rel="stylesheet" href="./style.css?v=casino-rooftop-v1"></head>
+<body><main class="app">
+<section class="machine" aria-label="Squirt City machine">
+  <div class="cabinet-body neon">
+    <h1 class="sr">Squirt City, Bitch! · Killamani Casino</h1>
+    <div class="art" aria-hidden="true"></div>
+    <div class="marquee-glow" aria-hidden="true"><i></i><i></i><i></i></div>
+    <svg class="cabinet-lights" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><rect class="light-track" x="1" y="1" width="98" height="98" rx="6"/><rect class="light-chase cyan" x="1" y="1" width="98" height="98" rx="6"/><rect class="light-chase pink" x="1" y="1" width="98" height="98" rx="6"/></svg>
+    <div class="neon-sparks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <a class="top-badge casino-home" href="/" id="backCasino" aria-label="Return to Killamani Casino"><span>KILLAMANI CASINO</span><strong>AFTER HOURS</strong></a>
+    <div class="top-balance"><span>KILLACOINS</span><output id="coins" aria-label="KillaCoins balance">–</output></div>
+    <div class="top-progress"><span>ROOFTOP SPLASH</span><strong id="progress">5 skylines in a row</strong></div>
+    <button type="button" id="menu" class="menu-hit" aria-label="Open paytable and settings"></button>
+    <div class="reel-window" aria-label="Five reels, three rows">
+      <div class="reels" role="group" aria-label="Slot symbols"></div>
+      <svg class="path-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        <polyline points="10,16.667 30,16.667 50,16.667 70,16.667 90,16.667"/>
+        <polyline points="10,50 30,50 50,50 70,50 90,50"/>
+        <polyline points="10,83.333 30,83.333 50,83.333 70,83.333 90,83.333"/>
+        <polyline points="10,16.667 30,50 50,83.333 70,50 90,16.667"/>
+        <polyline points="10,83.333 30,50 50,16.667 70,50 90,83.333"/>
+      </svg>
+    </div>
+    <div class="neon-meter">
+      <div><span>LINES</span><strong>5</strong></div>
+      <div class="bet-zone"><button type="button" id="lower" aria-label="Lower bet">‹</button><div><span>BET</span><output id="bet" aria-label="Bet">100</output></div><button type="button" id="raise" aria-label="Raise bet">›</button></div>
+      <div><span>TOTAL BET</span><output id="totalBet" aria-label="Total bet">100</output></div>
+    </div>
+    <button type="button" class="side-hit pay-hit" id="paytable">Paytable</button>
+    <button type="button" class="spin neon-spin" id="spin" aria-label="Spin"><span class="sr">SPIN TO SQUIRT</span><span class="stop-face" aria-hidden="true">STOP</span></button>
+    <button type="button" class="side-hit motion-hit" id="motionToggle" aria-pressed="false">Motion<br> On</button>
+    <svg class="jets" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M 9 91 Q 2 33 30 41"/><path d="M 91 91 Q 98 33 70 41"/></svg>
+    <div class="drops" aria-hidden="true"></div>
+    <div class="win-banner" aria-hidden="true"><span id="winLabel">NEON WIN</span><strong id="winAmount"></strong></div>
+  </div>
+  <section id="bonusPanel" class="bonus-panel" aria-labelledby="bonusTitle" role="dialog" aria-modal="true" tabindex="-1" hidden>
+    <div class="pool-card">
+      <div class="pool-glint" aria-hidden="true"></div>
+      <header class="pool-head"><p class="kicker">KILLAMANI CASINO · AFTER DARK</p><h2 id="bonusTitle">Rooftop Splash</h2>
+      <p id="bonusHint">Tap the symbols before they disappear. Every confirmed hit earns KillaCoins.</p>
+      <div class="pool-meta"><span class="pool-stat"><small>HITS</small><strong id="hitCount">0</strong></span><span class="pool-stat"><small>TIME</small><strong id="clock">15 s</strong></span><span class="pool-stat"><small>COINS</small><strong id="bonusCoins">0</strong></span></div>
+      <div class="time-track" aria-hidden="true"><i id="timeFill"></i></div></header>
+      <div class="pool" id="pool">
+        <div class="pool-horizon" aria-hidden="true"></div>
+        <div class="water-glow" aria-hidden="true"></div><div class="mole-holes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <svg class="pool-jets" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M 3 91 Q 9 17 38 42"></path><path d="M 97 91 Q 90 17 63 42"></path></svg>
+        <div class="pool-drops" aria-hidden="true"></div><div id="splashScore" class="splash-score" aria-hidden="true"></div>
+        <button type="button" id="bubble" aria-label="Tap squirt gun to win KillaCoins" class="bubble" data-float="gun"><span class="float-icon" aria-hidden="true"></span></button>
+      </div>
+      <div class="bonus-footer"><p>Keep tapping. Bank your total when the timer ends.</p></div>
+    </div>
+  </section>
+</section>
+<div class="below"><div id="stageStatus" class="stage-status" aria-live="polite"><b id="result">Connecting to your casino wallet…</b></div><details id="settings"><summary>Paytable &amp; settings</summary><div>
+<p>Tap Spin again while the reels are moving to stop them instantly without changing the result.</p>
+<p>Five reels and five fixed paylines: three straight across, one V and one inverted V. Five matching symbols pay 5×–12× the line bet (one-fifth of the total bet). Wilds substitute for any symbol. If no line wins, three matching symbols from the left on any line return half the total bet once.</p>
+<p>Match five Austin skyline symbols across any one straight row to enter Rooftop Splash automatically. The bonus averages about once every 64 spins; each spin is independent. Play a 15-second whack-a-mole splash round: symbols pop up briefly at different spots. Each successful tap generates a reward worth 25%–100% of the triggering bet, rounded to whole KillaCoins. Keep hitting targets until the timer ends; your accumulated total is then added to your balance. Wilds and diagonal matches don’t count toward the bonus. Your pool bonus is saved and confirmed hits are banked when it ends. Previously earned Squirt City free spins are still honored.</p>
+<label><input id="lowMotion" type="checkbox"> Reduce motion and flashing lights</label>
+<button id="legacyBonus" type="button" hidden>Resume earlier Splash Bonus</button>
+</div></details><p class="disclosure">Virtual KillaCoins only. No purchases, prizes or cash value. Uses your shared casino balance.</p></div>
+</main><script type="module" src="./game.mjs?v=casino-rooftop-v1"></script></body></html>

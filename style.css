@@ -4325,3 +4325,14 @@ html[data-effects=off] #bonusPanel .bonus-prize,html[data-effects=subtle] #bonus
   .arcade-cards .game-card--spotlight .card-art { height:100%; min-height:140px; }
   .arcade-cards .game-card--spotlight .card-cabinet { margin-top:0; }
 }
+
+/* The approved Squirt City cabinet is isolated from the other game styles. */
+.rooftop-shell { position:fixed; inset:0; z-index:100; display:grid; grid-template-rows:auto minmax(0,1fr); background:#071126; color:#f5e4f2; }
+.rooftop-shell[hidden] { display:none; }
+.rooftop-shell header { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:0 12px; font:600 12px/1.2 system-ui,sans-serif; border-bottom:1px solid #513455; }
+.rooftop-shell button { min-height:44px; color:#ffd8ed; border:0; background:none; font:700 14px system-ui,sans-serif; }
+.rooftop-shell button:disabled { opacity:.55; }
+.rooftop-shell iframe { display:block; width:100%; height:100%; border:0; }
+
+.rooftop-try { display:block; min-height:44px; margin:4px auto 10px; padding:0 16px; border:1px solid #c594d6; border-radius:10px; background:#20102b; color:#ffdaf2; font:700 14px system-ui,sans-serif; }
+.rooftop-try[hidden] { display:none; }

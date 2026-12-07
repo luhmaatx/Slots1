@@ -295,6 +295,7 @@ const readEndpoints = new Set([
   "/api/me",
   "/api/arcade/state",
   "/api/bonus/session",
+  "/api/rooftop/state",
   "/api/themed/bonus/state",
   "/api/history",
   "/api/gift/history",
@@ -1194,7 +1195,62 @@ function arcadeStage() {
     }
   }
 }
-async function openGame(id) {
+const ROOFTOP_DEFAULT=false;
+const rooftopOptIn=new URLSearchParams(window.location.search).get("rooftop")==="preview";
+let rooftopRequests=0, rooftopLastFocus, rooftopPreviousOverflow;
+function closeRooftop(legacy=false){
+  if(rooftopRequests||$("rooftopShell").hidden)return;
+  $("rooftopShell").hidden=true;
+  $("rooftopFrame").removeAttribute("src");
+  $("app").inert=false;
+  document.body.style.overflow=rooftopPreviousOverflow;
+  window.removeEventListener("keydown",rooftopEscape);
+  tg?.BackButton?.offClick?.(rooftopBack);
+  tg?.BackButton?.hide?.();
+  if(legacy)void openGame("squirt",{legacy:true});
+  else rooftopLastFocus?.focus();
+}
+const rooftopBack=()=>closeRooftop();
+const rooftopEscape=e=>{if(e.key==="Escape")closeRooftop();};
+window.killamaniRooftop=Object.freeze({
+  request:async(action,fields)=>{
+    if(!player||$("rooftopShell").hidden||!["state","spin","start","hit","finish"].includes(action))
+      throw Error("Open Squirt City from the casino lobby.");
+    if(rooftopRequests)throw Error("One rooftop action is already in progress.");
+    rooftopRequests++;
+    $("rooftopClose").disabled=true;
+    try {
+      const result=await api("/api/rooftop/"+action,fields);
+      apply(result);
+      return result;
+    } finally {
+      rooftopRequests--;
+      $("rooftopClose").disabled=false;
+    }
+  },
+  close:rooftopBack,
+  legacy:()=>closeRooftop(true),
+});
+function openRooftop(){
+  if(busy||tapSending||!player||!$("rooftopShell").hidden)return;
+  if(!bonus?.done&&bonus?.startedAt)return toast("Finish the current pool bonus first.");
+  stopAuto();stopTap();
+  const frame=$("rooftopFrame");
+  rooftopLastFocus=document.activeElement;
+  rooftopPreviousOverflow=document.body.style.overflow;
+  $("rooftopShell").hidden=false;
+  document.body.style.overflow="hidden";
+  $("app").inert=true;
+  frame.src="/assets/squirt-rooftop/index.html?v=rooftop-20261207";
+  $("rooftopClose").focus();
+  window.addEventListener("keydown",rooftopEscape);
+  tg?.BackButton?.onClick?.(rooftopBack);
+  tg?.BackButton?.show?.();
+}
+$("rooftopClose").onclick=rooftopBack;
+$("tryRooftop").onclick=openRooftop;
+async function openGame(id,{legacy=false}={}) {
+  if(id==="squirt"&&!legacy&&player&&(ROOFTOP_DEFAULT||rooftopOptIn)){openRooftop();return;}
   if (busy) return;
   if (!games.some((game) => game.id === id)) {
     toast("That game is unavailable. Return to the arcade and try again.");
@@ -1208,6 +1264,7 @@ async function openGame(id) {
   betIndex = 0;
   x = y = 0.5;
   $("gameRoom").dataset.game = selected.id;
+  $("tryRooftop").hidden = id !== "squirt";
   updateCabinet();
   $("gameStage").dataset.layout = selected.arcade
     ? ""
