@@ -206,7 +206,7 @@ function artStyle(id) {
 }
 const cardSpotlights = {
   spoiled: { marquee: "Shopping Spree", hint: "Spin the reels. Pick a gift in the bonus.", symbols: [2, 0, 7] },
-  squirt: { marquee: "Splash Bonus", hint: "Spin the reels. Tap pool targets in the bonus.", symbols: [0, 2, 4] },
+  squirt: { marquee: "Rooftop Splash", hint: "Match five skylines across a row to open the pool bonus.", images: ["squirt-gun", "skyline", "champagne"] },
   brat: { marquee: "Invoice Bonus", hint: "Spin the reels. Open sealed invoices in the bonus.", symbols: [0, 3, 5] },
   first: { marquee: "Baggage Claim", hint: "Spin the reels. Pick a suitcase in the bonus.", symbols: [0, 3, 2] },
   cash: { marquee: "Cash Catch", hint: "Spin the reels. Catch drifting cash bundles in the bonus.", symbols: [18, 24, 25], columns: 6, rows: 6 },
@@ -221,7 +221,9 @@ const cardSpotlights = {
 function cardMachineArt(spotlight, id) {
   const columns = spotlight.columns || 4, rows = spotlight.rows || 2;
   let preview;
-  if (spotlight.symbols) {
+  if (spotlight.images) {
+    preview = `<span class="card-mini-reels">${spotlight.images.map(icon=>`<span class="card-mini-tile"><img class="card-mini-icon" alt="" src="/assets/squirt-rooftop/symbols/${icon}.webp" loading="lazy" decoding="async"></span>`).join("")}</span>`;
+  } else if (spotlight.symbols) {
     preview = `<span class="card-mini-reels" style="--card-sprite-size:${columns * 100}% ${rows * 100}%">${spotlight.symbols.map(i => `<span class="card-mini-tile"><span class="card-mini-symbol" style="background-position:${(i % columns) * 100 / (columns - 1)}% ${Math.floor(i / columns) * 100 / (rows - 1)}%"></span></span>`).join("")}</span>`;
   } else if (id === "obsession") {
     preview = '<span class="card-mini-wheel"><span>♥</span></span>';
@@ -1195,7 +1197,7 @@ function arcadeStage() {
     }
   }
 }
-const ROOFTOP_DEFAULT=false;
+const ROOFTOP_DEFAULT=true;
 const rooftopOptIn=new URLSearchParams(window.location.search).get("rooftop")==="preview";
 let rooftopRequests=0, rooftopLastFocus, rooftopPreviousOverflow;
 function closeRooftop(legacy=false){
@@ -1241,7 +1243,7 @@ function openRooftop(){
   $("rooftopShell").hidden=false;
   document.body.style.overflow="hidden";
   $("app").inert=true;
-  frame.src="/assets/squirt-rooftop/index.html?v=rooftop-balance-20261207";
+  frame.src="/assets/squirt-rooftop/index.html?v=rooftop-skyline-25-20261207";
   $("rooftopClose").focus();
   window.addEventListener("keydown",rooftopEscape);
   tg?.BackButton?.onClick?.(rooftopBack);

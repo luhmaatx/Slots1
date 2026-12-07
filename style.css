@@ -4336,3 +4336,5 @@ html[data-effects=off] #bonusPanel .bonus-prize,html[data-effects=subtle] #bonus
 
 .rooftop-try { display:block; min-height:44px; margin:4px auto 10px; padding:0 16px; border:1px solid #c594d6; border-radius:10px; background:#20102b; color:#ffdaf2; font:700 14px system-ui,sans-serif; }
 .rooftop-try[hidden] { display:none; }
+
+.card-mini-icon { display:block; width:100%; aspect-ratio:1; object-fit:contain; }

@@ -27,7 +27,8 @@ export function score(reels,bet){
   return {returned:Math.round(bet*pct/100),wins,matched:best,partial:!!best.length,combo:best.length};
 }
 
-const BONUS_ROW_CHANCE=.015;
+// Extra row roll plus natural rows gives an overall chance just over 4%.
+const BONUS_ROW_CHANCE=.0393;
 const HORIZONTAL_ROWS=PATHS.slice(0,3);
 export function skylineBonusRow(reels){
   return HORIZONTAL_ROWS.findIndex(row=>row.every(i=>reels[i]==='skyline'));

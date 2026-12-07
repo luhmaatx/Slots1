@@ -1,4 +1,4 @@
-import {BETS,NAMES,BONUS_MS,TARGET_MS,FIRST_BOARD,drawSymbol} from './rules.mjs?v=better-spin-v1';
+import {BETS,NAMES,BONUS_MS,TARGET_MS,FIRST_BOARD,drawSymbol} from './rules.mjs?v=rooftop-25-v1';
 const $=id=>document.getElementById(id), get=s=>document.querySelector(s);
 const key='killamani:rooftop-low-motion';
 const CYCLE_MS=1350, SETTLE_DELAY=380;
