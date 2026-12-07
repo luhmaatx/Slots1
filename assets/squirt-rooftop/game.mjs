@@ -1,9 +1,17 @@
-import {BETS,NAMES,BONUS_MS,TARGET_MS,FIRST_BOARD,drawSymbol} from './rules.mjs?v=casino-rooftop-v1';
+import {BETS,NAMES,BONUS_MS,TARGET_MS,FIRST_BOARD,drawSymbol} from './rules.mjs?v=better-spin-v1';
 const $=id=>document.getElementById(id), get=s=>document.querySelector(s);
 const key='killamani:rooftop-low-motion';
 const CYCLE_MS=1350, SETTLE_DELAY=380;
 let api;try{if(parent!==window)api=parent.killamaniRooftop;}catch{}
 const fmt=n=>n.toLocaleString('en-US');
+function showResult({returned,bet,combo,wins,free=false}){
+  const net=returned-(free?0:bet);
+  const delta=(net>=0?'+':'−')+fmt(Math.abs(net));
+  const label=wins.length?(wins.length===1?'Matched a payline':('Matched '+wins.length+' paylines')):
+    ({2:'Pair',3:'Three in a row',4:'Four in a row'})[combo]||'No match';
+  msg(returned?label+' · '+fmt(returned)+' returned ('+delta+' net)':label+' · '+delta+' coins');
+  return net;
+}
 const board=get('.reels');
 const reels=Array.from({length:15},(_,index)=>{
   const slot=document.createElement('div');
@@ -123,7 +131,7 @@ async function spin(){
   }
   try{
     const result=await api.request('spin',{bet});
-    const {board:outcome,win:returned,wins,matched,partial,bonusRow}=result;
+    const {board:outcome,win:returned,wins,matched,combo,bonusRow}=result;
     for(let col=0;col<5;col++){
       if(!run.stopped)await waitForReel(run,fast?45:(col===0?220:170));
       for(let i=col*3;i<col*3+3;i++){
@@ -133,11 +141,11 @@ async function spin(){
     }
     state.last=outcome;applyWallet(result);
     matched.forEach(i=>reels[i].classList.add('match'));wins.forEach(i=>pathLines[i].classList.add('hot'));
-    msg(wins.length?('Matched '+wins.length+' '+(wins.length===1?'payline':'paylines')+' · '+fmt(returned)+' coins'):partial?('Three of a kind · '+fmt(returned)+' coins returned'):'No match this round');
-    cabinetMood(returned>0?'win-light':'',2600);
-    if(returned>0)showWin(returned,partial?'THREE OF A KIND':'NEON WIN');
+    const net=showResult({returned,bet:result.bet,combo,wins,free:result.freeSpinUsed});
+    cabinetMood(net>0?'win-light':'',2600);
+    if(net>0)showWin(net,'NEON WIN');
     if(bonusRow>=0){cabinetMood('bonus-light');showWin('','ROOFTOP SPLASH');msg('Skyline row · Rooftop Splash unlocked');fountain();}
-    else if(returned>0){fountain();}
+    else if(net>0){fountain();}
   }catch(error){
     state.last.forEach(setLast);cabinetMood();connectionError(error,'Spin could not be completed.');
   }finally{

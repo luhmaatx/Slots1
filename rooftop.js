@@ -78,7 +78,7 @@ function install({app,auth,withLockedPlayer,arcadeQualify,clock=nowMs,random=rol
       [next,Math.max(0,freeCount-1),s?JSON.stringify(s):null,String(p.telegram_id)]);
     if(!free)await arcadeQualify(c,p.telegram_id);
     p.balance=next;p.squirt_free_spins=Math.max(0,freeCount-1);
-    return ok({...wallet(p,s,now),board,bet,freeSpinUsed:free,win:result.returned,wins:result.wins,matched:result.matched,partial:result.partial,bonusRow});
+    return ok({...wallet(p,s,now),board,bet,freeSpinUsed:free,win:result.returned,wins:result.wins,matched:result.matched,partial:result.partial,combo:result.combo,bonusRow});
   });
   route("start",async(body,c,p,r)=>{
     const now=clock(),s=p.rooftop_bonus;

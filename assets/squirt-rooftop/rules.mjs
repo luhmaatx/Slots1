@@ -9,15 +9,24 @@ const VALUE={skyline:5,martini:5,lips:6,sc:6,gun:7,champagne:8,crown:9,diamond:1
 function match(symbols){const base=symbols.find(x=>x!=='wild')??'wild';return symbols.every(x=>x===base||x==='wild')?base:null;}
 export function score(reels,bet){
   if(reels.length!==15||!BETS.includes(bet)||reels.some(x=>!Object.hasOwn(NAMES,x)))throw new Error('Invalid round');
-  let returned=0, triple=null;const wins=[];
+  let returned=0, best=[];
+  const wins=[];
   PATHS.forEach((path,i)=>{
     const symbols=path.map(n=>reels[n]), key=match(symbols);
-    if(key){wins.push(i);returned+=bet*VALUE[key]/PATHS.length;}
-    else if(triple===null&&match(symbols.slice(0,3)))triple=path.slice(0,3);
+    if(key){wins.push(i);returned+=Math.round(bet*VALUE[key]*27/50);return;}
+    // Short matches are paid once per spin. A pair must be on a straight row;
+    // three or four can be anywhere along a straight row, or start a diagonal.
+    for(let start=0;start<(i<3?path.length-1:1);start++){
+      for(let size=Math.min(4,path.length-start);size>Math.max(best.length,i<3?1:2);size--){
+        if(match(symbols.slice(start,start+size))){best=path.slice(start,start+size);break;}
+      }
+    }
   });
-  if(wins.length)return {returned,wins,matched:[...new Set(wins.flatMap(i=>PATHS[i]))],partial:false};
-  return {returned:triple?bet/2:0,wins,matched:triple||[],partial:!!triple};
+  if(wins.length)return {returned,wins,matched:[...new Set(wins.flatMap(i=>PATHS[i]))],partial:false,combo:5};
+  const pct=[0,0,55,175,255][best.length];
+  return {returned:Math.round(bet*pct/100),wins,matched:best,partial:!!best.length,combo:best.length};
 }
+
 const BONUS_ROW_CHANCE=.015;
 const HORIZONTAL_ROWS=PATHS.slice(0,3);
 export function skylineBonusRow(reels){

@@ -1241,7 +1241,7 @@ function openRooftop(){
   $("rooftopShell").hidden=false;
   document.body.style.overflow="hidden";
   $("app").inert=true;
-  frame.src="/assets/squirt-rooftop/index.html?v=rooftop-20261207";
+  frame.src="/assets/squirt-rooftop/index.html?v=rooftop-balance-20261207";
   $("rooftopClose").focus();
   window.addEventListener("keydown",rooftopEscape);
   tg?.BackButton?.onClick?.(rooftopBack);
