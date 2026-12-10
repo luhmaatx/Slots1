@@ -1333,12 +1333,15 @@ async function play() {
     themedSound("spin"); themedBurst();
     const body={bet,...(g.arcade||!g.endpoint?{game:g.id}:{}),...(g.id==="claw"?{x,y}:g.id==="duck"?{picks:duckPicks}:{})};
     const d=await api(g.arcade?"/api/arcade/play":g.endpoint||"/api/themed/spin",body);
-    if(!g.arcade)await settleReels(d.symbols,d.winningLines,started);
+    if(!g.arcade)await settleReels(d.symbols,d.smallReturn ? [d.smallReturn] : d.winningLines,started);
     if (g.id === "duck") duckResults(d, bet);
     if(g.id==="obsession") await animateObsession(d.win);
     if(g.id==="claw")await animateClaw(d);
     if(g.id==="squirt")apply({balance:d.balance,squirtFreeSpins:d.freeSpins});else apply(d);
     $("gameStatus").textContent=(d.freeSpinUsed?"FREE SPIN · ":"")+(d.win?"WIN +"+fmt(d.win)+" KILLACOINS":"NO WIN THIS ROUND")+(d.awardedFreeSpins?" · +"+d.awardedFreeSpins+" FREE SPINS":"");
+    if (d.smallReturn) $("gameStatus").textContent = fmt(d.smallReturn.amount) + " COINS BACK · NET −" + fmt(bet - d.smallReturn.amount);
+    else if ((g.id === "first" || g.id === "red") && d.win === bet)
+      $("gameStatus").textContent = fmt(d.win) + " COINS BACK · BREAK EVEN";
     if(g.id==="claw")$("gameStatus").textContent=(d.caught?"CAUGHT "+d.item.toUpperCase()+" · +"+fmt(d.win):"THE CLAW MISSED")+(d.royal?" · ROYAL BONUS +5× BET":"");
     if(g.id==="duck"&&d.bonus)$("gameStatus").textContent+=" · THREE JEWELED DUCKS!";
     if (g.id === "obsession") {
@@ -1348,7 +1351,7 @@ async function play() {
       const tickets = $("obsessionTickets");
       tickets.textContent = "–";
       await arcadeState().catch(() => {});
-    } else if (d.win) await celebrate(d.win, bet);
+    } else if (d.win && !d.smallReturn && !((g.id === "first" || g.id === "red") && d.win === bet)) await celebrate(d.win, bet);
     if(!g.arcade)await loadBonus();
     if (g.id === "obsession") await refresh().catch(() => {});
     else await refresh();
@@ -1871,6 +1874,8 @@ function rules() {
         ? "243-ways game: for each symbol, matching symbols on consecutive reels from the left pay by the product of match counts on those reels. Three/four/five reels pay 1×/3×/8× total bet × ways ÷ 5, rounded down."
         : "Five fixed paylines, left to right. 3/4/5 matches pay 1×/3×/8× total bet per line; diamonds double it. Crowns marked W substitute as wild. All-wild lines pay zero.") +
       " Three/four/five or more feature symbols anywhere unlock 3/4/5 picks, limited by the number of choices. Each pick independently awards 0×, 1×, 2×, 3× or 5× total bet. These are pick-and-reveal bonuses; their artwork does not promise physical items.";
+  if (g.id === "first" || g.id === "red")
+    text += " If a spin has no regular payout and no bonus, two matching non-wild symbols on the first two reels of a straight row return 35% of the bet once, rounded down. This is a partial return, not a win.";
   let table = "";
   if (g.id === "squirt")
     table =

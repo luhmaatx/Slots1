@@ -1659,6 +1659,14 @@ function themedEvaluate(reels, bet, cfg) {
   });
   return { win, winningLines };
 }
+function themedSmallReturn(game, reels, bet, regularWin, triggerCount) {
+  if ((game !== "first" && game !== "red") || regularWin || triggerCount >= 3)
+    return null;
+  const line = THEMED_LINES.slice(0, 3).find(([a, b]) =>
+    reels[a] !== "wild" && reels[a] === reels[b]
+  );
+  return line ? { amount: Math.floor(bet * 35 / 100), indexes: line.slice(0, 2) } : null;
+}
 function themedChoices(game, bet) {
   const count =
     game === "vault"
@@ -1733,6 +1741,8 @@ app.post("/api/themed/spin", auth, async (req, res) => {
       const reels = themedReels(cfg),
         payout = themedEvaluate(reels, bet, cfg),
         triggers = reels.filter((s) => s === cfg.trigger).length;
+      const smallReturn = themedSmallReturn(game, reels, bet, payout.win, triggers);
+      const win = payout.win + (smallReturn?.amount || 0);
       // One active bonus per game, avoiding overwrites of unclaimed prizes.
       let bonusId = null;
       if (triggers >= 3) {
@@ -1759,7 +1769,7 @@ app.post("/api/themed/spin", auth, async (req, res) => {
           );
         } else bonusId = active.rows[0].id;
       }
-      const balance = Number(p.balance) - bet + payout.win;
+      const balance = Number(p.balance) - bet + win;
       if (!Number.isSafeInteger(balance))
         return { status: 500, data: { error: "Balance limit exceeded" } };
       await c.query(
@@ -1773,7 +1783,7 @@ app.post("/api/themed/spin", auth, async (req, res) => {
           requestId,
           game,
           bet,
-          payout.win,
+          win,
           JSON.stringify(reels),
           bonusId,
         ],
@@ -1786,7 +1796,8 @@ app.post("/api/themed/spin", auth, async (req, res) => {
           game,
           symbols: reels,
           bet,
-          win: payout.win,
+          win,
+          ...(smallReturn ? { smallReturn } : {}),
           winningLines: payout.winningLines,
           bonusId,
           balance,
@@ -1979,6 +1990,7 @@ module.exports = {
   evaluate,
   scPayout,
   themedEvaluate,
+  themedSmallReturn,
   THEMED_CONFIG,
   verifyTelegramInitData,
 };
