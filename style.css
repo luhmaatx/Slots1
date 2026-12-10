@@ -4524,3 +4524,39 @@ html[data-effects="off"] .first-arrivals button {display:none}
   html:not([data-effects=off]) .red-thread-reveal { animation:red-text-in .26s ease-out both; }
   @keyframes red-text-in { from{opacity:0;transform:translateY(6px) scale(.97)} to{opacity:1;transform:none} }
 }
+
+/* Killa Cashgrab · Money Storm: After Hours. Only this bonus uses the street. */
+#gameRoom[data-game="cash"] .bonus-active, #gameRoom[data-game="cash"].bonus-active #bonusPanel {
+  color:#f5efde;
+}
+#gameRoom[data-game="cash"].bonus-active #bonusPanel {
+  background:linear-gradient(154deg,#192830,#0e1421 65%,#1a222c);
+  border:1px solid #bd9e78;
+}
+#gameRoom[data-game="cash"] #bonusChoices {display:block;max-width:760px;margin:0 auto;padding:0}
+#gameRoom[data-game="cash"] #bonusText {max-width:560px;margin:0 auto 10px;line-height:1.4}
+.cash-drop-hud,.cash-drop-tray {display:flex;align-items:center;justify-content:space-between;gap:.4rem;padding:.4rem .65rem;background:#101a25;border:1px solid #796951;border-radius:.48rem;font-size:.76rem;color:#f4d491}
+.cash-drop-pause {min-height:44px;min-width:96px;padding:.35rem .5rem;border:1px solid #c5a66d;border-radius:.38rem;background:#203e35;color:#fff4de;font-size:.76rem}
+.cash-drop-street {position:relative;isolation:isolate;overflow:hidden;width:100%;height:clamp(240px,47vh,420px);height:clamp(240px,47svh,420px);margin:.45rem 0;border:2px solid #b29266;border-radius:.65rem;background:radial-gradient(ellipse,#0717210d 27%,#08091890),url("/assets/cash-after-hours/street.webp") center 58%/cover no-repeat,#102032;box-shadow:inset 0 0 26px #040a0ee0}
+#gameRoom[data-game="cash"] .cash-drop-bundle {--bw:clamp(50px,13vw,96px);position:absolute;width:var(--bw);height:max(44px,calc(var(--bw)*.78));min-height:44px;left:var(--cash-x);top:0;display:block;padding:0;border:1px solid transparent;border-radius:.35rem;background:transparent;box-shadow:none;touch-action:manipulation;animation:kk-cash-fall var(--cash-speed) linear var(--cash-delay) infinite;will-change:transform,top}
+.cash-drop-bundle img {display:block;width:100%;height:100%;object-fit:contain;pointer-events:none;filter:drop-shadow(0 0 1px #d1eeb3) drop-shadow(1px 5px 7px #010905)}
+#gameRoom[data-game="cash"] .cash-drop-bundle:is(:hover,:focus-visible) {border-color:#ceeca2}
+#gameRoom[data-game="cash"] .cash-drop-bundle.prize-opening {filter:brightness(1.45)}
+@keyframes kk-cash-fall {
+  0% {top:0;transform:translate(-50%,-110%) rotate(-9deg)}
+  50% {top:48%;transform:translate(-50%,-35%) rotate(7deg)}
+  100% {top:100%;transform:translate(-50%,4px) rotate(-7deg)}
+}
+#gameRoom[data-game="cash"] .cash-drop-paused .cash-drop-bundle, html[data-effects="off"] #gameRoom[data-game="cash"] .cash-drop-bundle {
+  animation:none;top:var(--cash-y);transform:translate(-50%,-50%);
+}
+@media(prefers-reduced-motion:reduce){
+  #gameRoom[data-game="cash"] .cash-drop-street .cash-drop-bundle {animation:none;top:var(--cash-y);transform:translate(-50%,-50%)}
+}
+.cash-drop-tray {justify-content:flex-start;min-height:40px;flex-wrap:wrap;margin-bottom:.4rem}
+.cash-drop-tray span {border:1px solid #9e8554;border-radius:4px;padding:.12rem .38rem;color:#e3f7be;font-weight:700}
+.cash-drop-caught {background:#48634a;color:#fff5b8}
+.cash-drop-receipt {position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:max-content;max-width:94%;padding:1.1rem 1.45rem;text-align:center;background:#142437f2;border:1px solid #d2ab70;border-radius:9px;box-shadow:0 12px 26px #000a}
+.cash-drop-receipt strong,.cash-drop-receipt span {display:block}
+.cash-drop-receipt strong {color:#f6d595;font-size:.78rem;letter-spacing:.14em}
+.cash-drop-receipt span {font-size:clamp(1.08rem,5vw,1.7rem);font-weight:800;color:#d9fabb;margin-top:.5rem}

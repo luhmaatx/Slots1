@@ -946,7 +946,7 @@ function setBonusVisible(visible) {
   if (visible) {
     stopAuto();
     const game = selected.id;
-    if (game === "spoiled" || game === "first" || game === "squirt" || game === "vault" || game === "double" || (game === "red" && bonus?.mode==="red-thread")) {
+    if (game === "spoiled" || game === "first" || game === "squirt" || game === "vault" || game === "double" || game === "cash" || (game === "red" && bonus?.mode==="red-thread")) {
       if (entering) {
         requestAnimationFrame(() => {
           if (!panel.hidden && room.dataset.game === game) {
@@ -1557,6 +1557,80 @@ async function redThreadAction(action){
     }
   }
 }
+let cashDropSession = null, cashDropPaused = false, cashDropStart = 0;
+function renderCashDrop(showCompleted, revealedChoice) {
+  const host = $("bonusChoices"), choices = bonus.selections || [], complete = !!bonus.completed;
+  if (cashDropSession !== bonus.id) {
+    cashDropSession = bonus.id;
+    cashDropPaused = false;
+    cashDropStart = performance.now();
+  }
+  const remaining = Math.max(0, bonus.picks - choices.length);
+  $("bonusText").textContent = complete ? "Drop complete. Your coins are in your balance."
+    : "Catch the cash as it hits the street. Miss one and it comes back around. No timer.";
+  const hud = document.createElement("div"), count = document.createElement("strong");
+  hud.className = "cash-drop-hud";
+  count.textContent = remaining + " PICKS LEFT · " + fmt(bonus.total) + " KILLACOINS";
+  hud.append(count);
+  const field = document.createElement("div");
+  field.className = "cash-drop-street";
+  field.setAttribute("role", "group");
+  field.setAttribute("aria-label", "Falling cash bundles");
+  const pause = document.createElement("button");
+  pause.type = "button";
+  pause.className = "cash-drop-pause";
+  function setMotion() {
+    const reduced = reducedEffects(), paused = cashDropPaused || reduced;
+    field.classList.toggle("cash-drop-paused", paused);
+    pause.setAttribute("aria-pressed", String(paused));
+    pause.textContent = reduced ? "Motion off" : paused ? "Resume motion" : "Pause motion";
+    pause.disabled = reduced || complete;
+  }
+  pause.onclick = () => { cashDropPaused = !cashDropPaused; setMotion(); };
+  if (!complete) hud.append(pause);
+  setMotion();
+  host.append(hud, field);
+  if (complete) {
+    const receipt = document.createElement("div");
+    receipt.className = "cash-drop-receipt";
+    const title = document.createElement("strong"), total = document.createElement("span");
+    title.textContent = "CASH COLLECTED";
+    total.textContent = "+" + fmt(bonus.total) + " KILLACOINS";
+    receipt.append(title,total);
+    field.append(receipt);
+  } else for (let i = 0; i < bonus.labels.length; i++) {
+    if (choices.some(item => item.choice === i)) continue;
+    const lane = i % 4, row = Math.floor(i / 4), seconds = [1, 1.65, 2.3, 3][lane];
+    const button = document.createElement("button"), icon = document.createElement("img");
+    button.type = "button";
+    button.className = "cash-drop-bundle";
+    button.dataset.cashChoice = String(i);
+    button.setAttribute("aria-label", "Catch bundle " + (i + 1));
+    button.style.setProperty("--cash-x", (12.5 + 25 * lane) + "%");
+    button.style.setProperty("--cash-y", (30 + 35 * row) + "%");
+    button.style.setProperty("--cash-speed", seconds + "s");
+    const phase = (performance.now() - cashDropStart) / 1000;
+    button.style.setProperty("--cash-delay", (-((row * .5 + .21 + .085 * lane) * seconds + phase) % seconds) + "s");
+    icon.src = "/assets/cash-after-hours/bundle.svg";
+    icon.alt = "";
+    icon.draggable = false;
+    button.append(icon);
+    button.onfocus = () => { if (button.matches(":focus-visible")) { cashDropPaused = true; setMotion(); } };
+    button.onclick = () => pickBonus(i);
+    field.append(button);
+  }
+  const tray = document.createElement("div"), caption = document.createElement("strong");
+  tray.className = "cash-drop-tray";
+  caption.textContent = "CASH TRAY";
+  tray.append(caption);
+  for (const result of choices) {
+    const chip = document.createElement("span");
+    chip.textContent = result.award ? "+" + fmt(result.award) : "EMPTY";
+    if (result.choice === revealedChoice) chip.classList.add("cash-drop-caught");
+    tray.append(chip);
+  }
+  host.append(tray);
+}
 function renderBonus(showCompleted = false, revealedChoice) {
   if (!bonus || ((bonus.done || bonus.completed) && !showCompleted)) {
     finishBonusView();
@@ -1573,6 +1647,10 @@ function renderBonus(showCompleted = false, revealedChoice) {
   $("bonusContinue").hidden = !showCompleted;
   if (g.id === "red"&&bonus.mode==="red-thread") {
     renderRedThread(bonus,!!revealedChoice);
+    return;
+  }
+  if (g.id === "cash") {
+    renderCashDrop(showCompleted, revealedChoice);
     return;
   }
   if (g.id === "squirt") {
@@ -1670,10 +1748,11 @@ function renderBonus(showCompleted = false, revealedChoice) {
 }
 async function pickBonus(choice) {
   if (busy) return;
-  const opening = $("bonusChoices").children[choice];
+  const cashDrop = selected.id === "cash";
+  const opening = cashDrop ? $("bonusChoices").querySelector(`[data-cash-choice="${choice}"]`) : $("bonusChoices").children[choice];
   const firstClass = selected.id === "first";
   const vault = selected.id === "vault";
-  const keepResult = selected.id === "spoiled" || firstClass || vault || selected.id === "double";
+  const keepResult = selected.id === "spoiled" || firstClass || vault || selected.id === "double" || cashDrop;
   const restoreFocus = keepResult && opening?.matches(":focus-visible");
   opening?.classList.add("prize-opening");
   if (firstClass) {
@@ -1700,7 +1779,7 @@ async function pickBonus(choice) {
       " KILLACOINS" +
       (bonus.done || bonus.completed ? " · BONUS COMPLETE" : "");
     if (restoreFocus) {
-      const next = (bonus.completed || bonus.done) ? $("bonusContinue") : $("bonusChoices").querySelector("button:not(:disabled)");
+      const next = (bonus.completed || bonus.done) ? $("bonusContinue") : $("bonusChoices").querySelector(cashDrop ? ".cash-drop-bundle:not(:disabled)" : "button:not(:disabled)");
       next?.focus({ preventScroll: true });
     }
     if (vault) {
@@ -1874,6 +1953,8 @@ function rules() {
         ? "243-ways game: for each symbol, matching symbols on consecutive reels from the left pay by the product of match counts on those reels. Three/four/five reels pay 1×/3×/8× total bet × ways ÷ 5, rounded down."
         : "Five fixed paylines, left to right. 3/4/5 matches pay 1×/3×/8× total bet per line; diamonds double it. Crowns marked W substitute as wild. All-wild lines pay zero.") +
       " Three/four/five or more feature symbols anywhere unlock 3/4/5 picks, limited by the number of choices. Each pick independently awards 0×, 1×, 2×, 3× or 5× total bet. These are pick-and-reveal bonuses; their artwork does not promise physical items.";
+  if (g.id === "cash")
+    text += " Three or more cash stacks anywhere open Money Storm: After Hours. Tap falling bundles to use your picks. There is no timer, and you can pause the motion.";
   if (g.id === "first" || g.id === "red")
     text += " If a spin has no regular payout and no bonus, two matching non-wild symbols on the first two reels of a straight row return 35% of the bet once, rounded down. This is a partial return, not a win.";
   let table = "";
@@ -2094,7 +2175,7 @@ const bonusScenes = {
  spoiled:{name:"Shopping Spree",instruction:"Choose a boutique gift.",labels:["Pearl chest","Velvet pouch","Satin box","Gold parcel"]},
  brat:{name:"Collect What You’re Owed",instruction:"Open sealed invoices to collect your tax.",labels:["BRAT TAX","LUXURY LEVY","LATE FEE","ATTITUDE TAX","SERVICE FEE","SPOILED SURCHARGE","VIP INVOICE","GLAM TAX","FINAL NOTICE"]},
  first:{name:"First Class Baggage Claim",instruction:"Tap a destination tag to open its suitcase.",labels:["Paris","Dubai","Monaco","Maldives","Milan","St. Barts"]},
- cash:{name:"Cash Catch",instruction:"Catch the drifting bundles. Take your time; unused picks never expire."},
+ cash:{name:"Money Storm: After Hours",instruction:"Catch the cash as it hits the street."},
  red:{name:"Rose Garden Riches",instruction:"Open each rose envelope to reveal its award.",labels:["RED ROSES","BLACK ROSES","GOLD ROSES"]},
  vip:{name:"Behind the Velvet Rope",instruction:"Choose a suite door.",labels:["Gold Suite","Ruby Suite","Sky Lounge","Rooftop","Penthouse"]},
  double:{name:"Red × Blonde",instruction:"Reveal both sides of your fortune.",labels:["Red Route","Blonde Route"]},
