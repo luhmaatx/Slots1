@@ -209,7 +209,7 @@ const cardSpotlights = {
   squirt: { marquee: "Rooftop Splash", hint: "Match five skylines across a row to open the pool bonus.", images: ["squirt-gun", "skyline", "champagne"] },
   brat: { marquee: "Invoice Bonus", hint: "Spin the reels. Open sealed invoices in the bonus.", symbols: [0, 3, 5] },
   first: { marquee: "Baggage Claim", hint: "Spin the reels. Claim a suitcase from the carousel.", symbols: [0, 3, 2] },
-  cash: { marquee: "Cash Catch", hint: "Spin the reels. Catch drifting cash bundles in the bonus.", symbols: [18, 24, 25], columns: 6, rows: 6 },
+  cash: { marquee: "After Hours", hint: "Spin the reels. Catch falling cash in the After Hours bonus.", symbols: [18, 24, 25], columns: 6, rows: 6 },
   red: { marquee: "Bank It or Risk It", hint: "Read the bonus texts. Bank the coins or risk one more message.", symbols: [3, 2, 31], columns: 6, rows: 6 },
   vip: { marquee: "Velvet Rope", hint: "Spin the reels. Pick a private suite door in the bonus.", symbols: [16, 23, 27], columns: 6, rows: 6 },
   double: { marquee: "Red × Blonde", hint: "Spin the reels. Reveal both routes in the bonus.", symbols: [0, 1, 2] },
@@ -1611,7 +1611,7 @@ function renderCashDrop(showCompleted, revealedChoice) {
     button.style.setProperty("--cash-speed", seconds + "s");
     const phase = (performance.now() - cashDropStart) / 1000;
     button.style.setProperty("--cash-delay", (-((row * .5 + .21 + .085 * lane) * seconds + phase) % seconds) + "s");
-    icon.src = "/assets/cash-after-hours/bundle.svg";
+    icon.src = "/assets/cash-after-hours/bundle.svg?v=visible";
     icon.alt = "";
     icon.draggable = false;
     button.append(icon);
